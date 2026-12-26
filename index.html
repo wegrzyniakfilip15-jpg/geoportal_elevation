@@ -42,6 +42,10 @@
         const baseLayers = {"OpenStreetMap": osm, "Ortofotomapa": orto, "Mapa topograficzna": topo}
         const overlays = {}
         const layer_control = L.control.layers(baseLayers, overlays).addTo(map)
+
+        fetch('szlaki_gis.geojson')
+        .then(answer => answer.json)
+        .then(L.geojson(answer).addTo(map))
     </script>
 </body>
 </html>
