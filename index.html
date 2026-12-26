@@ -46,7 +46,7 @@
         fetch('szlaki_gis.geojson')
         .then(res => res.json())
         .then(data => {
-            L.geoJSON(answer).addTo(map);
+            L.geoJSON(data).addTo(map);
         })
         .catch(err => console.error('Błąd ładowania JSON: ', err));
     </script>
