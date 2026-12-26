@@ -44,8 +44,11 @@
         const layer_control = L.control.layers(baseLayers, overlays).addTo(map)
 
         fetch('szlaki_gis.geojson')
-        .then(answer => answer.json)
-        .then(L.geojson(answer).addTo(map))
+        .then(res => res.json())
+        .then(data => {
+            L.geoJSON(answer).addTo(map);
+        })
+        .catch(err => console.error('Błąd ładowania JSON: ', err));
     </script>
 </body>
 </html>
