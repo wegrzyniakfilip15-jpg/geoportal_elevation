@@ -9,14 +9,26 @@
     <link rel="stylesheet" href="https://unpkg.com/@raruto/leaflet-elevation/dist/leaflet-elevation.css" />
     <script src="https://unpkg.com/@raruto/leaflet-elevation/dist/leaflet-elevation.js"></script>
     <style>
-        #map { height: 100vh; width: 100%; }
+        #map { height: 65vh; width: 100%; }
+        #elevation_div {height: 25vh}
         body { margin: 0; }
     </style>
 </head>
 <body>
     <div id="map"></div>
+    <div id="elevation_div">
+    </div>
     <script>
         const map = L.map('map').setView([49.6235, 19.8602], 12)
+
+        const elev = L.control.elevation({
+        detached: true,
+        elevationDiv: "#elevation_div",
+        theme: "lightblue-theme"
+
+    }).addTo(map)
+
+    elev.load("szlaki_final.geojson")
 
         const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -87,6 +99,8 @@
                 ctrl.addOverlay(routes, "Szlaki turystyczne")
             })
             .catch(err => console.error('Błąd ładowania JSON: ', err))
+
+
 
     </script>
 </body>
