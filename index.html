@@ -45,13 +45,14 @@
             "Ortofotomapa": orto,
             "Mapa topograficzna": topo
         }
-        const overlays = {}
-        L.control.layers(baseLayers, overlays).addTo(map)
+            const overlays = {}
+
+        ctrl = L.control.layers(baseLayers, overlays).addTo(map)
 
         fetch('szlaki_final.geojson')
             .then(res => res.json())
             .then(data => {
-                L.geoJSON(data, {
+                const routes = L.geoJSON(data, {
                     style: function (feature) {
                         const props = feature.properties || {}
                         const symbol = (props['osmc:symbol'] || props.colour || '').toLowerCase()
@@ -74,10 +75,17 @@
 
                         const name = props.name || 'Bez nazwy';
                         const color = props.colour || 'Brak';
-                    }
+
+                        layer.bindPopup(`
+                            <b>${name}</b><br>
+                            Kolor: ${color}<br>
+                            `);
+                    },
                 }).addTo(map)
+                ctrl.addOverlay(routes, "Szlaki turystyczne")
             })
             .catch(err => console.error('Błąd ładowania JSON: ', err))
+
     </script>
 </body>
 </html>
