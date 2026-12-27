@@ -9,8 +9,7 @@
     <link rel="stylesheet" href="https://unpkg.com/@raruto/leaflet-elevation/dist/leaflet-elevation.css" />
     <script src="https://unpkg.com/@raruto/leaflet-elevation/dist/leaflet-elevation.js"></script>
     <style>
-        #map { height: 65vh; width: 100%; }
-        #elevation_div {height: 25vh}
+        #map { height:100vh; width: 100%; }
         body { margin: 0; }
     </style>
 </head>
@@ -24,11 +23,10 @@
         const elev = L.control.elevation({
         detached: true,
         elevationDiv: "#elevation_div",
-        theme: "lightblue-theme"
+        theme: "lightblue-theme",
+        time: false
 
     }).addTo(map)
-
-    elev.load("szlaki_final.geojson")
 
         const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -94,6 +92,13 @@
                             <b>${name}</b><br>
                             Kolor: ${color}<br>
                             `);
+
+                    layer.on('click', () => {
+                        elev.clear()
+                        elev.addData(feature, layer)
+                        .then(() => elev.fitBounds())
+                        .catch(err => console.error("Błąd podczas wczytywania wykresu: ", err))
+                        })
                     },
                 }).addTo(map)
                 ctrl.addOverlay(routes, "Szlaki turystyczne")
