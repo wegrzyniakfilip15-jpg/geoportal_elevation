@@ -14,6 +14,29 @@
         .elevation-control .background {
             background-color: white;
         }
+        .legend {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+            font: 13px/1.6 Arial, sans-serif;
+            color: #333;
+        }
+        .legend h4 {
+            margin: 0 0 6px;
+            font-size: 13px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-color {
+            display: inline-block;
+            width: 18px;
+            height: 4px;
+            border-radius: 2px;
+        }
     </style>
 </head>
 <body>
@@ -76,6 +99,31 @@
             return key ? coloursMap[key] : { hex: '#555555', nazwa: 'brak danych' };
         }
 
+        const legend = L.control({ position: 'topleft' });
+        legend.onAdd = function () {
+            const div = L.DomUtil.create('div', 'legend');
+            div.innerHTML = '<h4>Szlaki turystyczne</h4>';
+
+            Object.values(coloursMap).forEach(({ hex, nazwa }) => {
+                div.innerHTML += `
+                    <div class="legend-item">
+                        <span class="legend-color" style="background:${hex}"></span>
+                        <span>Szlak ${nazwa}</span>
+                    </div>
+                `;
+            });
+
+            div.innerHTML += `
+                <div class="legend-item">
+                    <span class="legend-color" style="background:#555555"></span>
+                    <span>Inny / brak danych</span>
+                </div>
+            `;
+
+            return div;
+        };
+        legend.addTo(map);
+
         fetch('szlaki_final.geojson')
             .then(res => res.json())
             .then(data => {
@@ -102,7 +150,7 @@
 
                         layer.on('click', () => {
                             elev.clear();
-                            elev.addData(feature, layer)
+                            elev.addData(feature)
                                 .then(() => elev.fitBounds())
                                 .catch(err => console.error("Błąd podczas wczytywania wykresu: ", err));
                         });
