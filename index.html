@@ -72,8 +72,8 @@
 
         function getColourInfo(props) {
             const symbol = (props['osmc:symbol'] || props.colour || '').toLowerCase();
-            const klucz = Object.keys(koloryMapa).find(k => symbol.startsWith(k));
-            return klucz ? koloryMapa[klucz] : { hex: '#555555', nazwa: 'brak danych' };
+            const key = Object.keys(coloursMap).find(k => symbol.startsWith(k));
+            return key ? coloursMap[key] : { hex: '#555555', nazwa: 'brak danych' };
         }
 
         fetch('szlaki_final.geojson')
