@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,27 +9,30 @@
     <link rel="stylesheet" href="https://unpkg.com/@raruto/leaflet-elevation/dist/leaflet-elevation.css" />
     <script src="https://unpkg.com/@raruto/leaflet-elevation/dist/leaflet-elevation.js"></script>
     <style>
-        #map { height:100vh; width: 100%; }
+        #map { height: 100vh; width: 100%; }
         body { margin: 0; }
+        .elevation-control .background {
+            background-color: white;
+        }
     </style>
 </head>
 <body>
     <div id="map"></div>
     <script>
-        const map = L.map('map').setView([49.6235, 19.8602], 12)
+        const map = L.map('map').setView([49.3004, 19.9707], 12);
 
         const elev = L.control.elevation({
-        detached: false,
-        collapsed: true,
-        theme: "lightblue-theme",
-        time: false
-
-    }).addTo(map)
+            detached: false,
+            collapsed: true,
+            theme: "lightblue-theme",
+            time: false,
+            position: "bottomleft"
+        }).addTo(map);
 
         const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(map)
+        }).addTo(map);
 
         const orto = L.tileLayer.wms('https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution', {
             layers: 'Raster',
@@ -39,7 +42,7 @@
             version: '1.3.0',
             maxZoom: 19,
             attribution: 'Dane: GUGiK / Geoportal.gov.pl'
-        })
+        });
 
         const topo = L.tileLayer.wms('https://mapy.geoportal.gov.pl/wss/service/img/guest/TOPO/MapServer/WMSServer', {
             layers: 'Raster',
@@ -48,63 +51,67 @@
             version: '1.3.0',
             maxZoom: 19,
             attribution: 'Dane: GUGiK / Geoportal.gov.pl'
-        })
+        });
 
         const baseLayers = {
             "OpenStreetMap": osm,
             "Ortofotomapa": orto,
             "Mapa topograficzna": topo
-        }
-            const overlays = {}
+        };
 
-        ctrl = L.control.layers(baseLayers, overlays).addTo(map)
+        const overlays = {};
+        const ctrl = L.control.layers(baseLayers, overlays).addTo(map);
+
+        const coloursMap = {
+            red: { hex: '#e53935', nazwa: 'czerwony' },
+            blue: { hex: '#1e88e5', nazwa: 'niebieski' },
+            green: { hex: '#43a047', nazwa: 'zielony' },
+            yellow: { hex: '#fdd835', nazwa: 'żółty' },
+            black: { hex: '#212121', nazwa: 'czarny' }
+        };
+
+        function getColourInfo(props) {
+            const symbol = (props['osmc:symbol'] || props.colour || '').toLowerCase();
+            const klucz = Object.keys(koloryMapa).find(k => symbol.startsWith(k));
+            return klucz ? koloryMapa[klucz] : { hex: '#555555', nazwa: 'brak danych' };
+        }
 
         fetch('szlaki_final.geojson')
             .then(res => res.json())
             .then(data => {
                 const routes = L.geoJSON(data, {
                     style: function (feature) {
-                        const props = feature.properties || {}
-                        const symbol = (props['osmc:symbol'] || props.colour || '').toLowerCase()
-
-                        let kolor = '#555555'
-                        if (symbol.startsWith('red')) kolor = '#e53935'
-                        else if (symbol.startsWith('blue')) kolor = '#1e88e5'
-                        else if (symbol.startsWith('green')) kolor = '#43a047'
-                        else if (symbol.startsWith('yellow')) kolor = '#fdd835'
-                        else if (symbol.startsWith('black')) kolor = '#212121'
+                        const props = feature.properties || {};
+                        const { hex } = getColourInfo(props);
 
                         return {
-                            color: kolor,
+                            color: hex,
                             weight: 4,
                             opacity: 0.9
-                        }
+                        };
                     },
-                    onEachFeature: function(feature, layer) {
+                    onEachFeature: function (feature, layer) {
                         const props = feature.properties || {};
-
                         const name = props.name || 'Bez nazwy';
-                        const color = props.colour || 'Brak';
+                        const { nazwa: kolorPl } = getColourInfo(props);
 
                         layer.bindPopup(`
                             <b>${name}</b><br>
-                            Kolor: ${color}<br>
-                            `);
+                            Kolor: ${kolorPl}<br>
+                        `);
 
-                    layer.on('click', () => {
-                        elev.clear()
-                        elev.addData(feature, layer)
-                        .then(() => elev.fitBounds())
-                        .catch(err => console.error("Błąd podczas wczytywania wykresu: ", err))
-                        })
-                    },
-                }).addTo(map)
-                ctrl.addOverlay(routes, "Szlaki turystyczne")
+                        layer.on('click', () => {
+                            elev.clear();
+                            elev.addData(feature, layer)
+                                .then(() => elev.fitBounds())
+                                .catch(err => console.error("Błąd podczas wczytywania wykresu: ", err));
+                        });
+                    }
+                }).addTo(map);
+
+                ctrl.addOverlay(routes, "Szlaki turystyczne");
             })
-            .catch(err => console.error('Błąd ładowania JSON: ', err))
-
-
-
+            .catch(err => console.error('Błąd ładowania JSON: ', err));
     </script>
 </body>
 </html>
