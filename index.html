@@ -15,14 +15,11 @@
 </head>
 <body>
     <div id="map"></div>
-    <div id="elevation_div">
-    </div>
     <script>
         const map = L.map('map').setView([49.6235, 19.8602], 12)
 
         const elev = L.control.elevation({
-        detached: true,
-        elevationDiv: "#elevation_div",
+        collapsed: true,
         theme: "lightblue-theme",
         time: false
 
